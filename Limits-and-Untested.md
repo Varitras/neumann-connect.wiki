@@ -74,7 +74,7 @@ Both tested models support these; the integration polls single leaves instead [c
 
 | Feature | Measured behaviour | Source |
 |---|---|---|
-| KH 750 crossover (`eq1`) | `audio/out`, `out1` and `out2` each have `eq1/in1` and `eq1/in2` with 2 bands; `eq1/<leaf>` itself is 404. Not exposed (see [[EQ]]) | [measured] |
+| KH 750 crossover (`eq1`) | `audio/out`, `out1` and `out2` each have `eq1/in1` and `eq1/in2` with 2 bands; `eq1/<leaf>` itself is 404. `in1` acts on input A, `in2` on input B; write-tested on 2026-10-19 (one band, restored). Not exposed (see [[EQ]]) | [measured] |
 | Address patterns | `*` and `?` work in any position; at the leaf level they return only leaves, not sub-containers (`{"audio":{"out":{"*":null}}}` returns every leaf of `audio/out`, but not `eq2`), while `{"audio":{"*":{"level":null}}}` returns `level` of every output. No match returns `{}`. `osc/feature/pattern` is `"*?"` | [measured] |
 | Transaction id | `osc/xid` (number or string) is echoed in the same line as the answer | [measured] |
 | Ping / version | `osc/ping` answers `null`; `osc/version` is `"1.1"` | [measured] |

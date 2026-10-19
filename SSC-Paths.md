@@ -163,7 +163,7 @@ Each EQ container has six leaves. Each leaf is an array with one entry per band.
 | KH 750 | `audio/out/eq2`, `audio/out/eq3`, `audio/out1/eq2`, `audio/out1/eq3`, `audio/out2/eq2`, `audio/out2/eq3` | 10 each | [measured], [code] |
 | KH 750 | `eq1/in1`, `eq1/in2` under `audio/out`, `audio/out1`, `audio/out2` (crossover) | 2 each | [measured]; not used by the integration [code] |
 
-All six leaves answer in every container on both models [measured]. A query on the container itself (`audio/out/eq2`) answers `404` at the container [measured]. Details and the crossover values: [[EQ]]. Writing the current value back to each of the six leaves of `audio/out/eq2` was accepted and echoed on both models [measured]; the integration writes `enabled`, `gain` and `boost`, and a restore writes all six [code].
+All six leaves answer in every container on both models [measured]. A query on the container itself (`audio/out/eq2`) answers `404` at the container [measured]. Details and the crossover values: [[EQ]]. Writing the current value back to each of the six leaves of `audio/out/eq2` was accepted and echoed on both models [measured]; the integration writes `enabled`, `gain` and `boost`, and a restore writes all six [code]. `gain` acts on every frequency while the band is on, `boost` is the filter's height, and a one-band write (`null` elsewhere) changes only that band (see [[EQ]]) [measured].
 
 ## Paths that answer 404
 

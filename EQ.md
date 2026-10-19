@@ -21,7 +21,8 @@ A container lives under an output path, e.g. `audio/out/eq2`. Below it there are
 - Both models report the same ranges and filter types for every EQ container, including the KH 750 crossover [measured].
 - Every value read was inside the reported range [measured].
 - `bypass` and `order` do not exist: `audio/out/eq2/bypass` and `audio/out/eq2/order` answer 404 `address not found` on both models [measured].
-- All six leaves of `audio/out/eq2` accept a set on both models: the test wrote back each leaf's current value, and the device echoed it [measured]. Changing a value was not part of that test. The integration writes `enabled` (switch), `gain` and `boost` (reset) and all six on restore [code].
+- All six leaves of `audio/out/eq2` accept a set on both models: the test wrote back each leaf's current value, and the device echoed it [measured]. The integration writes `enabled` (switch), `gain` and `boost` (reset) and all six on restore [code].
+- **Changing one band** [measured]: an array of the container's full length with `null` in every place but one changes only that band; the other bands keep their values. A shorter array answers 406 `not acceptable` and changes nothing. Tested on 2026-10-19 with `gain` on one band of every container of both models (KH 120 II `eq2`, `eq3`; KH 750 `eq2`, `eq3`, `eq1/in1`, `eq1/in2` on `out`, `out1` and `out2`): written, read back, other bands untouched, restored.
 
 Request format, e.g. reading the `enabled` array of one container:
 
@@ -30,6 +31,36 @@ Request format, e.g. reading the `enabled` array of one container:
 ```
 
 Asking for a container instead of a leaf does not return its leaves: the tested speakers answered the container queries `{"device":null}` and `{"audio":{"out":{"eq2":null}}}` with 404 at the container, on both models [measured]. The integration asks for one leaf per message, which keeps every reply unambiguous; this is a design choice, not a device limit [code]. Error format and bundled messages: [[SSC-Protocol]].
+
+## What gain and boost do
+
+Measured on a KH 750 with a 50 Hz sine at input B and the Sub output meter, which sits after the EQ [measured]:
+
+| Band on `audio/out/eq2` | gain +6 | boost +6 | both +6 |
+|---|---|---|---|
+| PARAMETRIC 50 Hz, Q 1 (on the tone) | +6.0 dB | +6.0 dB | +12.1 dB |
+| PARAMETRIC 500 Hz, Q 4 (far from the tone) | +6.1 dB | 0.0 dB | – |
+
+- `gain` lifts or lowers **every frequency** while the band is on, also for the pass types: a low pass at 200 Hz with gain +6 raised the 50 Hz tone in its pass band by 5.4 dB [measured].
+- `boost` is the **height of the filter** (peak or shelf) around the band frequency [measured].
+- At the band frequency both add up. "Reset to flat" (gain and boost to 0) therefore really makes a band flat [measured], [code].
+
+## Filter shapes
+
+21 cases on the KH 750 (same setup) were within about 0.7 dB of the analog RBJ cookbook prototypes with `gain` flat and `boost` as the height: `PARAMETRIC`, `LOSHELF`, `HISHELF`, `LOWPASS` and `HIGHPASS` (2nd order with Q), `NOTCH`, `HI6DB` and `LO6DB` (1st order); `ALLPASS` and `INVERSION` changed no level [measured].
+
+- `BANDPASS` is the constant-skirt form: its centre is +20·log10(Q) dB (Q 2: +6.0 dB measured) [measured].
+- A peak beside the tone read 0.7–0.8 dB below the prototype, so the device's Q may be defined slightly narrower [measured].
+- A notch on the tone read −68 dB, the floor of the measurement [measured].
+
+## Clicks
+
+By ear on the KH 750 (50 Hz sine, low level) [measured]:
+
+- No click when switching a band on or off, for `gain` or `boost` steps of 0.5 and 3 dB, a frequency step 50 → 60 Hz or Q 1 → 2.
+- A slight click for a type change `PARAMETRIC` → `LOSHELF`.
+- `audio/out/mute` on clicked slightly to clearly, mute off clearly to loudly: muting around EQ changes would add clicks, not remove them.
+- Writing several leaves one after another can pass through large level jumps (for example a high pass still at its old frequency) and click loudly.
 
 ## Layout per model
 
@@ -65,7 +96,8 @@ The KH 120 II has no `eq1`: `audio/out/eq1/enabled` is rejected, and the device'
   | `out` | `LOWPASS` | 80 Hz | 0.7 | true | 0 | [measured] |
   | `out1`, `out2` | `HIGHPASS` | 80 Hz | 0.7 | true | 0 | [measured] |
 
-- The crossover is not write-tested and not exposed by the integration [measured], [code].
+- `eq1/in1` acts on **input A**, `eq1/in2` on **input B**: +6 dB gain on an `in2` band moved a tone on input B by +5.7 dB, on `in1` by +0.5 dB [measured].
+- The crossover is write-tested (one band, restored; see [Structure](#structure)) but not exposed by the integration [measured], [code].
 - KH 80 DSP, KH 150 and other KH 750 firmware versions: not tested on hardware. Every model that is not a KH 750 gets the KH 120 II layout [code].
 
 ## What the integration exposes
