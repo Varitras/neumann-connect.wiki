@@ -1,10 +1,7 @@
 **Neumann Connect Wiki**
 
 - [[Home]]
-- [[SSC-Protocol]]
-- [[SSC-Paths]]
-- [[Identity-and-Discovery]]
-- [[Device-Behaviour]]
-- [[EQ]]
+- [[Integration-Behaviour]]
+- [[Entities-and-Polling]]
 - [[Troubleshooting]]
-- [[Limits-and-Untested]]
+- [Neumann KH SSC Reference](https://github.com/Varitras/Neumann-Control/wiki)
