@@ -88,6 +88,7 @@ The KH 120 II has no `eq1`: `audio/out/eq1/enabled` is rejected, and the device'
 | output 2 `out2` | `audio/out2/eq3` | 10 | [measured], [code] |
 
 - Both KH 750 units gave the same results [measured].
+- **What the outputs drive** [measured]: `audio/out` is the KH 750's own woofer, not the sum of all outputs: a flat +6 dB (`gain`) on a band of `out/eq2` moved the Sub output meter by +6.1 dB and the meters A and B by 0.2–0.3 dB. `out1` is output socket A and `out2` socket B: +3 dB on `out1/eq2` moved meter A by +3.1 dB, on `out2/eq2` meter B by +3.1 dB, the other meters by at most 0.1 dB. The integration's name "main output" for `out` therefore means the subwoofer path [code].
 - **`eq1` is the crossover, one level deeper.** `eq1` has no leaves of its own: `audio/out/eq1/enabled` answers 404 [measured]. Its leaves sit under `eq1/in1` and `eq1/in2`, 2 bands each, all six leaves [measured].
 - Crossover settings read on both units (every band of `in1` and `in2` identical):
 
