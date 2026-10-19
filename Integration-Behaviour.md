@@ -2,7 +2,7 @@
 
 How the Neumann Connect integration talks to the speakers, finds and follows them, and what it does around standby, resets, the EQ and backups. The speakers' own behaviour and the protocol are described in the [Neumann KH SSC Reference](https://github.com/Varitras/Neumann-Control/wiki) (Neumann Control wiki).
 
-Source marks **[measured]**, **[code]**, **[khtool]**, **[manual]**: see the legend on [[Home]].
+Source marks **[measured]**, **[code]**, **[khtool]**: see the legend on [[Home]].
 
 ## SSC client
 
@@ -26,7 +26,7 @@ Source marks **[measured]**, **[code]**, **[khtool]**, **[manual]**: see the leg
 |---|---|---|
 | Poll interval | Every 30 s, cycle limit 25 s | [code] |
 | Rates | **fast** = every cycle; **slow** = every 10th cycle (5 min), cached in between; **setup** = read once when the entry is set up; **none** = never polled. Per path: [[Entities-and-Polling]] | [code] |
-| Cost | About 38 % (KH 120 II) / 46 % (KH 750) fewer requests than polling everything every cycle | [code], [measured] |
+| Cost | About 42 % (KH 120 II) / 47 % (KH 750) fewer requests than polling everything every cycle, counted from the poll lists | [code] |
 | A path the speaker does not have | Skipped during polling, logged at debug level | [code] |
 
 ## Identity
@@ -132,7 +132,7 @@ Each `eq2`/`eq3` container gets two entities, both in the entity category "Confi
 | Switch | `{container} enabled` | Writes the same value to every entry of the `enabled` array. Shows "on" when at least one band is enabled | [code] |
 | Button | `{container}: reset to flat` | Sets `gain` and then `boost` of every band to `0.0`; `frequency`, `q`, `type` and `enabled` stay unchanged. This makes the bands flat, because `gain` is a flat level and `boost` the filter height [measured] | [code], [measured] |
 
-- Container names all start with "EQ" (e.g. "EQ2 Main output", "EQ3 Output 1"), so they stay together in the configuration list. On the KH 750, "Main output" (`audio/out`) is the subwoofer's own woofer path, "Output 1" / "Output 2" are the output sockets A and B [measured], [code].
+- Container names all start with "EQ" (e.g. "EQ2 Main output", "EQ3 Output 1"), so they stay together in the configuration list. On the KH 750, "Subwoofer main output" (`audio/out`) is the subwoofer's own woofer path, "Output 1" / "Output 2" are the output sockets A and B [measured], [code].
 - Entity count: 4 on the KH 120 II (2 containers) and 12 on the KH 750 (6 containers). Mapping every band parameter to its own entity would create 360 entities on the KH 750 [code].
 - The `enabled` arrays are read on the slow cycle; `gain`, `boost`, `frequency`, `q` and `type` are not polled [code].
 - During a reset, other device actions such as backup or restore are blocked, so a backup cannot capture a half-written EQ curve [code].
@@ -141,7 +141,7 @@ Each `eq2`/`eq3` container gets two entities, both in the entity category "Confi
 
 - A backup stores all known values except live measurements (meters, standby countdown), including all six leaves of every `eq2`/`eq3` container; the crossover `eq1` is not part of it. A restore writes all six EQ leaves back [code].
 - During a backup, paths the device rejects (for example with 404) are skipped; a lost connection or the time limit aborts it [code].
-- A full backup took about 1.0 s on a KH 120 II (37 paths) and about 2.5 s on a KH 750 (89 paths) [measured].
+- A full backup reads 33 paths on a KH 120 II and 69 on a KH 750 [code]. With the larger path set of earlier versions (37 and 89 paths) it took about 1.0 s and 2.5 s [measured].
 - Buttons, confirmation and refusals: [[Troubleshooting]].
 
 See also: [[Entities-and-Polling]] · [[Troubleshooting]] · [Neumann KH SSC Reference](https://github.com/Varitras/Neumann-Control/wiki)

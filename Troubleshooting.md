@@ -1,10 +1,10 @@
 # Troubleshooting
 
-Answers to common questions about the Neumann KH (SSC) integration. Source marks **[measured]**, **[code]**, **[khtool]**, **[manual]**: see the legend on [[Home]].
+Answers to common questions about the Neumann KH (SSC) integration. Source marks **[measured]**, **[code]**, **[manual]**: see the legend on [[Home]].
 
 ## The speaker shows as "unavailable"
 
-**Usually this is normal.** In standby, a speaker does not answer SSC at all, so standby looks exactly like a speaker that is switched off. **[measured]** (KH 120 II and KH 750 DSP) According to the manuals, standby switches off the network interface. **[manual]** Details: [[Device-Behaviour]].
+**Usually this is normal.** In standby, a speaker does not answer SSC at all, so standby looks exactly like a speaker that is switched off. **[measured]** (KH 120 II and KH 750 DSP) According to the manuals, standby switches off the network interface. **[manual]** Details: [Device Behaviour](https://github.com/Varitras/Neumann-Control/wiki/Device-Behaviour).
 
 | Situation | What happens | Source |
 |---|---|---|
@@ -24,7 +24,7 @@ If entities stay unavailable while the speaker is awake, check the address and i
 - To search again, pick the "Search again" entry in the list. If no speaker was found, the form shows only a submit button, and submitting it searches again. **[code]**
 - Speakers that are not set up yet can also show up by themselves under *Settings → Devices & Services* as discovered devices. **[code]**
 - When a speaker announces both a global and a link-local address, the search picks the link-local one, because a global prefix can change when the provider reconnects. **[code]**
-- mDNS and link-local addresses are limited to one network segment (layer 2) by design, so Home Assistant has to share it with the speakers. With Docker this means `network_mode: host` or direct layer-2 access to the speakers' segment. Background: [[Identity-and-Discovery]].
+- mDNS and link-local addresses are limited to one network segment (layer 2) by design, so Home Assistant has to share it with the speakers. With Docker this means `network_mode: host` or direct layer-2 access to the speakers' segment. Background: [Identity and Discovery](https://github.com/Varitras/Neumann-Control/wiki/Identity-and-Discovery).
 
 ## Link-local address: why do I need an interface?
 
@@ -74,7 +74,7 @@ The address is masked because a link-local address is derived from the device's 
 
 ## "The speaker refuses changes from the network"
 
-If the CONTROL / CONTROL MODE switch on the back is on LOCAL, the speaker refuses every change (401 `authorisation needed`) while readings keep updating [measured, KH 750; KH 120 II not tested]. Home Assistant then says the speaker refuses changes from the network and asks you to set the switch to NETWORK; a backup restore stops at that point and reports how many values it wrote. The diagnostic sensor *Control mode* shows the switch position. **[code]**
+If the CONTROL / CONTROL MODE switch on the back is on LOCAL, the speaker refuses every change (401 `authorisation needed`) while readings keep updating [measured, both models]. Home Assistant then says the speaker refuses changes from the network and asks you to set the switch to NETWORK; a backup restore stops at that point and reports how many values it wrote. The diagnostic sensor *Control mode* shows the switch position. **[code]**
 
 ## "The speaker rejected ..." messages
 
@@ -83,7 +83,7 @@ When a speaker refuses a change, the error message ("The speaker rejected this c
 | Text | Code | Typical cause | Source |
 |---|---|---|---|
 | `address not found` | 404 | The path does not exist on this model or firmware (e.g. `audio/out/dimm`) | [measured] |
-| `method not allowed` | 405 | Write to a field that is read-only on the device, e.g. a field that follows a switch on the back (see [[Limits-and-Untested]]) | [measured] |
+| `method not allowed` | 405 | Write to a field that is read-only on the device, e.g. a field that follows a switch on the back (see [Limits and Untested](https://github.com/Varitras/Neumann-Control/wiki/Limits-and-Untested)) | [measured] |
 | `not acceptable` | 406 | Value of the wrong type, or out of range on some paths (e.g. `ui/logo/brightness`) | [measured] |
 
 A path the speaker does not have is skipped during polling and logged at debug level only **[code]**.
@@ -103,7 +103,7 @@ Home Assistant does not remove entities that the integration no longer creates. 
 
 | Cause | Affected entities | Source |
 |---|---|---|
-| KH 750 EQ layout corrected (1.19.0) | The "EQ Crossover Output 1/2" switches and reset buttons. They read `audio/out1/eq1/<leaf>` and `audio/out2/eq1/<leaf>`, which answer 404 (firmware `2_1_2`) – the crossover keeps its values one level deeper, under `eq1/in1` and `eq1/in2` – so these entities never had a value (see [[EQ]]). | [measured] [code] |
+| KH 750 EQ layout corrected (1.19.0) | The "EQ Crossover Output 1/2" switches and reset buttons. They read `audio/out1/eq1/<leaf>` and `audio/out2/eq1/<leaf>`, which answer 404 (firmware `2_1_2`) – the crossover keeps its values one level deeper, under `eq1/in1` and `eq1/in2` – so these entities never had a value (see [EQ](https://github.com/Varitras/Neumann-Control/wiki/EQ)). | [measured] [code] |
 | Model corrected at setup (1.19.0 and later) | Model and firmware are read again at every setup. An entry that was created while the speaker did not report its model corrects itself, and entities of the model it assumed before become orphaned. | [code] |
 
 **To delete:** go to *Settings → Devices & Services → [device] → Entities*, select the entity marked as no longer provided, and delete it.
@@ -124,7 +124,7 @@ Button entities cannot show a confirmation dialog in Home Assistant, which is wh
 
 **From Home Assistant:** use the button *Restore factory defaults* (`device/restore`). It is disabled by default and uses the same two-press confirmation (second press 2 s to 30 s after the first). The button writes `FACTORY_DEFAULTS` to this path **[code]**, which the speaker's own `osc/limits` lists as an option of this path (besides an empty string) **[measured]**. Triggering it was not tested on hardware.
 
-**On the speaker itself** (switch sequence during boot, per Neumann's documentation; not tested on hardware with this integration). More detail on the KH 120 II and KH 750 DSP: [[Device-Behaviour]].
+**On the speaker itself** (switch sequence during boot, per Neumann's documentation; not tested on hardware with this integration). More detail on the KH 120 II and KH 750 DSP: [Device Behaviour](https://github.com/Varitras/Neumann-Control/wiki/Device-Behaviour).
 
 | Model | Procedure | Source |
 |---|---|---|
@@ -132,6 +132,6 @@ Button entities cannot show a confirmation dialog in Home Assistant, which is wh
 | KH 750 DSP | While booting (power LED red), toggle the AUTO STANDBY switch repeatedly until the LED is green for a few seconds. It then flashes red while the defaults are applied and finally turns green. | [manual] |
 | KH 80 DSP | While the logo is red during boot, toggle the SETTINGS switch repeatedly until shortly after the logo turns white. | [manual] |
 
-The "reset to flat" buttons for the EQ are **not** a factory reset. They set gain and boost of all bands in a container to 0 dB. Frequency, Q, type and on/off are left unchanged. **[code]** See [[EQ]].
+The "reset to flat" buttons for the EQ are **not** a factory reset. They set gain and boost of all bands in a container to 0 dB. Frequency, Q, type and on/off are left unchanged. **[code]** See [[Integration-Behaviour]].
 
-See also: [[Identity-and-Discovery]] · [[Device-Behaviour]] · [[EQ]] · [[Limits-and-Untested]]
+See also: [[Integration-Behaviour]] · [[Entities-and-Polling]] · [Neumann KH SSC Reference](https://github.com/Varitras/Neumann-Control/wiki)
