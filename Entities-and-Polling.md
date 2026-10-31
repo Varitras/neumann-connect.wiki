@@ -48,7 +48,7 @@ On the KH 750, "Output 1" and "Output 2" are the output sockets A and B [measure
 
 ## Front and rear panel (`ui/*`)
 
-All are read-only sensors: the speakers refuse writes to them [measured].
+All except `ui/logo/brightness` are read-only sensors: the speakers refuse writes to them [measured]. Logo brightness is a writable number and part of the backup restore [code].
 
 | Path | Poll | Entity |
 |---|---|---|
