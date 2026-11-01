@@ -4,7 +4,7 @@ Which SSC path feeds which Home Assistant entity, and how often it is read. Type
 
 Source marks: see the legend on [[Home]]. Everything on this page is [code] unless marked otherwise.
 
-Poll rates: **fast** = every cycle (30 s); **slow** = every 10th cycle (5 min), cached in between; **setup** = read once when the entry is set up; **none** = never polled.
+Poll rates: **fast** = every cycle (30 s); **fast, while enabled** = every cycle, but only while an entity that reads the path is enabled (otherwise not polled; the first refresh after setup reads it once); **slow** = every 10th cycle (5 min), cached in between; **setup** = read once when the entry is set up; **none** = never polled.
 
 ## Identity
 
@@ -23,7 +23,7 @@ Poll rates: **fast** = every cycle (30 s); **slow** = every 10th cycle (5 min), 
 | `device/standby/enabled` | fast | KH 120 II: switch *Auto standby*; KH 750: binary sensor *Auto standby* (the KH 750 follows its rear switch and refuses writes [measured]) |
 | `device/standby/auto_standby_time` | fast | number *Auto standby time* |
 | `device/standby/level` | fast | number *Standby threshold level* |
-| `device/standby/countdown` | fast | sensor *Standby countdown* (disabled by default) |
+| `device/standby/countdown` | fast, while enabled | sensor *Standby countdown* (disabled by default) |
 
 ## Outputs and inputs
 
@@ -35,9 +35,9 @@ Poll rates: **fast** = every cycle (30 s); **slow** = every 10th cycle (5 min), 
 | `audio/out/phaseinversion` | fast (non-subwoofer models) | switch *Phase invert* (non-subwoofer models) |
 | `audio/out/label` | slow | sensor *Output label* |
 | `audio/out5/level`, `audio/out5/mute` | fast, only when detected | same entities as `audio/out/level` and `audio/out/mute` (see [[Integration-Behaviour]]) |
-| `audio/out1/level`, `audio/out2/level` | fast | numbers *Output 1 level*, *Output 2 level* (disabled by default) |
-| `audio/out1/delay`, `audio/out2/delay` | fast | numbers *Output 1 delay*, *Output 2 delay* (disabled by default) |
-| `audio/out1/mute`, `audio/out2/mute` | fast | switches *Output 1 mute*, *Output 2 mute* (disabled by default) |
+| `audio/out1/level`, `audio/out2/level` | fast, while enabled | numbers *Output 1 level*, *Output 2 level* (disabled by default) |
+| `audio/out1/delay`, `audio/out2/delay` | fast, while enabled | numbers *Output 1 delay*, *Output 2 delay* (disabled by default) |
+| `audio/out1/mute`, `audio/out2/mute` | fast, while enabled | switches *Output 1 mute*, *Output 2 mute* (disabled by default) |
 | `audio/out1/label`, `audio/out2/label` | slow | sensors *Output 1 label*, *Output 2 label* (disabled by default) |
 | `audio/out1/loudspeaker`, `audio/out2/loudspeaker` | slow | sensors *Output 1 loudspeaker*, *Output 2 loudspeaker* (disabled by default) |
 | `audio/in/interface` | slow | select *Input interface* |
@@ -84,8 +84,8 @@ All except `ui/logo/brightness` are read-only sensors: the speakers refuse write
 |---|---|---|
 | `m/in/level` | fast | sensor *Input level (live)* |
 | `m/in/clip` | fast | binary sensor *Input clipping* (on if any channel clips) |
-| `m/out/level` | fast | sensor *Output level (live)* (disabled by default) |
-| `m/out/clip` | fast | binary sensor *Output clipping* (disabled by default) |
+| `m/out/level` | fast, while enabled | sensor *Output level (live)* (disabled by default) |
+| `m/out/clip` | fast, while enabled | binary sensor *Output clipping* (disabled by default) |
 | `warnings` | fast | binary sensor *Warning* (on for anything other than `NO_WARNING`) |
 
 Meters and the standby countdown are left out of backups.

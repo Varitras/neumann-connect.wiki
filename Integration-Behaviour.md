@@ -25,8 +25,8 @@ Source marks **[measured]**, **[code]**, **[khtool]**: see the legend on [[Home]
 | Item | Behaviour | Source |
 |---|---|---|
 | Poll interval | Every 30 s, cycle limit 25 s | [code] |
-| Rates | **fast** = every cycle; **slow** = every 10th cycle (5 min), cached in between; **setup** = read once when the entry is set up; **none** = never polled. Per path: [[Entities-and-Polling]] | [code] |
-| Cost | About 42 % (KH 120 II) / 47 % (KH 750) fewer requests than polling everything every cycle, counted from the poll lists | [code] |
+| Rates | **fast** = every cycle; **fast, while enabled** = every cycle while an entity reading the path is enabled, for the paths only entities disabled by default read (outputs 1 and 2, output meter and clip, standby countdown; the first refresh reads them once); **slow** = every 10th cycle (5 min), cached in between; **setup** = read once when the entry is set up; **none** = never polled. Per path: [[Entities-and-Polling]] | [code] |
+| Cost | With the entities' default setting, about 45 % (KH 120 II) / 68 % (KH 750) fewer requests than polling everything every cycle, counted from the poll lists | [code] |
 | A path the speaker does not have | Skipped during polling, logged at debug level | [code] |
 
 ## Identity
@@ -141,6 +141,9 @@ Each `eq2`/`eq3` container gets two entities, both in the entity category "Confi
 
 - A backup stores all known values except live measurements (meters, standby countdown), including all six leaves of every `eq2`/`eq3` container; the crossover `eq1` is not part of it. A restore writes all six EQ leaves back [code].
 - During a backup, paths the device rejects (for example with 404) are skipped; a lost connection or the time limit aborts it [code].
+- A backup taken while the CONTROL (MODE) switch is on LOCAL is refused, and the previous backup is kept: on LOCAL the speaker reports its local settings, not the network ones (measured on the KH 750). A stored backup that holds LOCAL is refused at restore [code].
+- A restore writes mute before the levels and unmute after them, so a backup "muted, high level" never plays unmuted at that level on the way [code].
+- The restore notification counts values the speaker refused and values it did not confirm separately, and logs each of them (a refusal with its error code). If the speaker confirmed none of the values sent, the restore reports them as unconfirmed rather than unchanged, and still saves them on a KH 80 [code].
 - A full backup reads 33 paths on a KH 120 II and 69 on a KH 750 [code]. With the larger path set of earlier versions (37 and 89 paths) it took about 1.0 s and 2.5 s [measured].
 - Buttons, confirmation and refusals: [[Troubleshooting]].
 
