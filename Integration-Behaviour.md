@@ -69,7 +69,7 @@ The serial is the anchor. An address is only ever changed for the entry whose se
 |---|---|---|
 | Announcement for a known serial, address unchanged | Nothing happens, no network contact | [code] |
 | Announcement for a known serial, new address or port | The device at the new address is asked for its serial; on a match the entry's host/port are updated and the entry reloads | [code] |
-| Setup fails (speaker off, unreachable, wrong device) | **Relocate**: 4 s mDNS search, each candidate other than the current address asked for its serial (8 in parallel), first exact match becomes the new address; Home Assistant's next scheduled retry then connects | [code] |
+| Setup fails (speaker off, unreachable, wrong device) | **Relocate**: 4 s mDNS search over every candidate other than the current address. A candidate whose announcement carries its serial is taken by that serial without a connection; only candidates without one are asked (8 in parallel). The first exact match becomes the new address, and Home Assistant's next scheduled retry connects and checks the serial against the device | [code] |
 | Relocate finds only the current address | Nothing is written | [code] |
 | Entry has no stored serial | No relocate and no identity check; the address must be fixed via **Reconfigure** | [code] |
 | Address changed manually via **Reconfigure** | Device must report the stored serial, otherwise aborted with "wrong device", nothing changed | [code] |

@@ -115,7 +115,7 @@ Home Assistant does not remove entities that the integration no longer creates. 
 | Create backup | Runs only when you press the button. Saves all known values except live measurements, including the full EQ. Also writes a JSON file to `<config>/neumann_kh/`. | [code] |
 | Restore backup | Disabled by default. Needs two presses. | [code] |
 | Two-step confirmation | The first press only arms it and shows a notification. A second press **between 2 s and 30 s later** carries it out. A press that comes too early or too late arms it again. | [code] |
-| Refused restore | Nothing is written if no backup exists, if the backup is from another model, or if it belongs to a different speaker (masked serial). | [code] |
+| Refused restore | Nothing is written if no backup exists, if the backup is from another model, if it belongs to a different speaker (masked serial), or if it was taken while the speaker was on LOCAL (earlier versions could store such a backup). | [code] |
 | Speaker on LOCAL | The restore stops at the first refused write and reports how many values it wrote. | [code] |
 
 Button entities cannot show a confirmation dialog in Home Assistant, which is why the second press is used. **[code]**
