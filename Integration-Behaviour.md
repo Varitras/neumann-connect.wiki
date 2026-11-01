@@ -12,13 +12,13 @@ Source marks **[measured]**, **[code]**, **[khtool]**: see the legend on [[Home]
 | Scope handling | Appends `%<interface>` automatically when the address is link-local, has no scope yet and an interface is configured; setup requires an interface for a link-local address. Detects link-local by the range `fe80::/10`, not by a `fe80` string prefix | [code] |
 | Framing | Terminates requests with CR+LF; splits replies on LF, so CR+LF and LF are both accepted. Lines that are not valid JSON objects are ignored. Refuses to send `NaN` / `Infinity` | [code] |
 | One leaf per message | A design choice, not a device limit: every reply belongs to exactly one path. Polling cost grows with the number of paths | [code] |
-| Matching replies | No transaction id is sent; an answer is matched by its path. Requests on one connection are serialized behind a lock; complete lines still waiting are discarded before each request; a cancelled or timed-out request drops the connection | [code] |
+| Matching replies | Every value request carries an `osc/xid`, which the speaker echoes in the same line, error replies included; a line with another xid is a late answer and dropped, and the line with the own xid is the answer. Requests without an xid - osc methods (discovery schema/limits walk) and EQ sets the xid would push past the 29-token limit (20 bands) - are matched by their path; only after such an answer are complete lines still waiting discarded before the next request (stale drain, up to 10 ms). Requests on one connection are serialized behind a lock, handed over in FIFO order; a cancelled or timed-out request drops the connection | [code] |
 | Known limit | A late extra line for path X that arrives after the discard but before the real answer cannot be told apart from a fresh answer to X. The tested devices answer every leaf query with exactly one line [measured] | [code], [measured] |
 | Reading an answer | Every request names the path it expects (`expect_path`); the client returns as soon as that path or an `osc/error` has arrived. While an answer is still incomplete, each new line restarts a 0.4 s settle window and lines are merged | [code] |
 | Timeouts and caps | Connect/response timeout 3.0 s; per answer 256 lines, 10 s, 4 MiB; a single line at most 1 MiB. Reaching a cap drops the connection | [code] |
 | Errors | Since 1.19.1 the first `[int, {...}]` pair anywhere in the `osc/error` tree is taken (a flat pair as well); its position is ignored. Earlier versions expected a flat pair and read no code from real devices. Code 404 means "this model does not have the path" | [code] |
-| Not used | Address patterns, `osc/xid`, `osc/ping`, `osc/version`, subscriptions: the integration polls single leaves instead | [code] |
-| Duplicate `"osc"` keys | The integration uses a standard JSON parser; it is not affected, because a single get or set without xid or subscription carries at most one `osc` member | [code] |
+| Not used | Address patterns, `osc/ping`, `osc/version`, subscriptions: the integration polls single leaves instead | [code] |
+| Duplicate `"osc"` keys | The integration uses a standard JSON parser; it is not affected: error replies carry the xid next to `error` in one `osc` object (measured on both models), and no subscriptions are used | [code], [measured] |
 
 ## Polling
 
