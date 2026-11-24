@@ -13,7 +13,7 @@ Source marks **[measured]**, **[code]**, **[khtool]**: see the legend on [[Home]
 | Framing | Terminates requests with CR+LF; splits replies on LF, so CR+LF and LF are both accepted. Lines that are not valid JSON objects are ignored. Refuses to send `NaN` / `Infinity` | [code] |
 | One leaf per message | A design choice, not a device limit: every reply belongs to exactly one path. Polling cost grows with the number of paths | [code] |
 | Matching replies | Every value request carries an `osc/xid`, which the speaker echoes in the same line, error replies included; a line with another xid is a late answer and dropped, and the line with the own xid is the answer. Requests without an xid - osc methods (discovery schema/limits walk) and EQ sets the xid would push past the 29-token limit (20 bands) - are matched by their path; only after such an answer are complete lines still waiting discarded before the next request (stale drain, up to 10 ms). Requests on one connection are serialized behind a lock, handed over in FIFO order; a cancelled or timed-out request drops the connection | [code] |
-| Known limit | A late extra line for path X that arrives after the discard but before the real answer cannot be told apart from a fresh answer to X. The tested devices answer every leaf query with exactly one line [measured] | [code], [measured] |
+| Known limit | Only for requests without an xid: a late extra line for path X that arrives after the discard but before the real answer cannot be told apart from a fresh answer to X. The tested devices answer every leaf query with exactly one line [measured] | [code], [measured] |
 | Reading an answer | Every request names the path it expects (`expect_path`); the client returns as soon as that path or an `osc/error` has arrived. While an answer is still incomplete, each new line restarts a 0.4 s settle window and lines are merged | [code] |
 | Timeouts and caps | Connect/response timeout 3.0 s; per answer 256 lines, 10 s, 4 MiB; a single line at most 1 MiB. Reaching a cap drops the connection | [code] |
 | Errors | Since 1.19.1 the first `[int, {...}]` pair anywhere in the `osc/error` tree is taken (a flat pair as well); its position is ignored. Earlier versions expected a flat pair and read no code from real devices. Code 404 means "this model does not have the path" | [code] |
@@ -25,7 +25,7 @@ Source marks **[measured]**, **[code]**, **[khtool]**: see the legend on [[Home]
 | Item | Behaviour | Source |
 |---|---|---|
 | Poll interval | Every 30 s, cycle limit 25 s | [code] |
-| Rates | **fast** = every cycle; **fast, while enabled** = every cycle while an entity reading the path is enabled, for the paths only entities disabled by default read (outputs 1 and 2, output meter and clip, standby countdown; the first refresh reads them once); **slow** = every 10th cycle (5 min), cached in between; **setup** = read once when the entry is set up; **none** = never polled. Per path: [[Entities-and-Polling]] | [code] |
+| Rates | **fast** = every cycle; **fast, while enabled** = every cycle while an entity reading the path is enabled, for nine fast paths whose entities are disabled by default (level, delay and mute of outputs 1 and 2, output meter and clip, standby countdown; the first refresh reads them once); **slow** = every 10th cycle (5 min), cached in between; **setup** = read once when the entry is set up; **none** = never polled. Per path: [[Entities-and-Polling]] | [code] |
 | Cost | With the entities' default setting, about 45 % (KH 120 II) / 68 % (KH 750) fewer requests than polling everything every cycle, counted from the poll lists | [code] |
 | A path the speaker does not have | Skipped during polling, logged at debug level | [code] |
 
@@ -63,7 +63,7 @@ Address rules [code]:
 
 ### Following a moved speaker
 
-The serial is the anchor. An address is only ever changed for the entry whose serial the device at the new address reports. [code]
+The serial is the anchor. An address is only ever changed for the entry whose serial the device at the new address reports or, after a failed setup, announces; the next setup checks it against the device. [code]
 
 | Situation | Behaviour | Source |
 |---|---|---|
